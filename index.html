@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生命之周</title>
+<style>
+  :root {
+    --bg-color: #f7f7f5;
+    --card-bg: #ffffff;
+    --text-primary: #1d1d1f;
+    --text-secondary: #86868b;
+    --grid-empty: #e5e5ea;
+    --grid-filled: #1d1d1f;
+    --accent: #d9381e;
+    --border-color: #f0f0f0;
+  }
+  
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    background-image: radial-gradient(var(--grid-empty) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; 
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+    max-width: 800px;
+    width: 92%;
+    margin-top: 10vh;
+    margin-bottom: 8vh;
+    padding: 64px 40px;
+    box-sizing: border-box;
+    background: var(--card-bg);
+    border-radius: 2px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.05);
+    border-top: 5px solid var(--accent);
+  }
+
+  .container.active { opacity: 1; }
+
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; letter-spacing: 2px; }
+  .subtitle { font-size: 11px; color: var(--text-secondary); margin-bottom: 64px; letter-spacing: 1px; }
+
+  input[type="date"] {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--grid-empty);
+    padding: 12px;
+    font-size: 18px;
+    color: var(--text-primary);
+    outline: none;
+    margin-bottom: 64px;
+    text-align: center;
+  }
+
+  button {
+    background-color: var(--text-primary);
+    color: var(--card-bg);
+    border: none;
+    padding: 16px 48px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    letter-spacing: 1px;
+  }
+
+  button:hover { background-color: var(--accent); transform: translateY(-1px); }
+
+  /* 统计区域样式 */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    border: 1px solid var(--border-color);
+    margin-bottom: 56px;
+  }
+
+  .stat-item {
+    padding: 24px 15px;
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stat-item span { font-size: 10px; color: var(--text-secondary); margin-bottom: 12px; text-transform: uppercase; text-align: center;}
+  .stat-item strong { font-size: 22px; font-weight: 500; transition: transform 0.2s; }
+
+  /* 薪资输入框装饰 */
+  .salary-input-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    border-bottom: 1px dashed var(--text-secondary);
+  }
+
+  .salary-input-wrap input {
+    width: 60px;
+    border: none;
+    background: transparent;
+    font-size: 22px;
+    font-weight: 500;
+    text-align: center;
+    color: var(--accent);
+    outline: none;
+    font-family: inherit;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(52, 1fr);
+    gap: 2.5px;
+    width: 100%;
+  }
+
+  .week-box { aspect-ratio: 1; background-color: var(--grid-empty); border-radius: 1px; }
+  .week-box.lived { background-color: var(--grid-filled); }
+  .week-box.current { background-color: var(--accent); position: relative; }
+  
+  .legend { display: flex; justify-content: center; gap: 24px; margin-top: 32px; font-size: 11px; color: var(--text-secondary); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-box { width: 8px; height: 8px; }
+
+  #btn-back { background: none; border: 1px solid var(--grid-empty); color: var(--text-secondary); margin-top: 48px; }
+
+  @media (max-width: 650px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat-item:nth-child(3n) { border-right: 1px solid var(--border-color); }
+  }
+</style>
+</head>
+<body>
+
+  <div id="step1" class="container active">
+    <h1>生命之周</h1>
+    <div class="subtitle">THE ARCHITECTURE OF TIME</div>
+    <input type="date" id="birthdate">
+    <button id="btn-start">生成网格</button>
+  </div>
+
+  <div id="step2" class="container" style="display: none;">
+    <div class="stats" id="stats-container"></div>
+    
+    <div class="grid" id="week-grid"></div>
+    
+    <div class="legend">
+      <div class="legend-item"><div class="legend-box" style="background: var(--grid-filled);"></div><span>已成定数</span></div>
+      <div class="legend-item"><div class="legend-box" style="background: var(--accent);"></div><span>当下之瞬</span></div>
+      <div class="legend-item"><div class="legend-box" style="background: var(--grid-empty);"></div><span>尚未开启</span></div>
+    </div>
+
+    <button id="btn-back">返回</button>
+  </div>
+
+<script>
+  let weeksLeftGlobal = 0;
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+  const btnStart = document.getElementById('btn-start');
+  const btnBack = document.getElementById('btn-back');
+  const birthdateInput = document.getElementById('birthdate');
+
+  // 初始化日期限制
+  birthdateInput.setAttribute('max', new Date().toISOString().split('T')[0]);
+
+  function updateMoney(salary) {
+    const moneyDisplay = document.getElementById('money-display');
+    if (!moneyDisplay) return;
+    // 公式：剩余周数 * (月薪 * 12 / 52)
+    const totalEarnings = (weeksLeftGlobal * (salary * 12 / 52) / 10000).toFixed(1);
+    moneyDisplay.innerText = totalEarnings;
+    // 简单的数字跳动视觉反馈
+    moneyDisplay.style.transform = 'scale(1.1)';
+    setTimeout(() => moneyDisplay.style.transform = 'scale(1)', 100);
+  }
+
+  btnStart.addEventListener('click', () => {
+    const dobVal = birthdateInput.value;
+    if (!dobVal) return;
+
+    const dob = new Date(dobVal);
+    const now = new Date();
+    const daysLived = Math.floor((now - dob) / (1000 * 60 * 60 * 24));
+    const weeksLived = Math.floor(daysLived / 7);
+    const totalWeeks = 80 * 52; 
+    weeksLeftGlobal = Math.max(0, totalWeeks - weeksLived);
+
+    // 渲染统计
+    const statsContainer = document.getElementById('stats-container');
+    statsContainer.innerHTML = `
+      <div class="stat-item"><span>已度过 / 周</span><strong>${weeksLived.toLocaleString()}</strong></div>
+      <div class="stat-item"><span>余下 / 周</span><strong style="color:var(--accent)">${weeksLeftGlobal.toLocaleString()}</strong></div>
+      <div class="stat-item">
+        <span>预期月薪 / 元</span>
+        <div class="salary-input-wrap">
+          <input type="number" id="salary-input" value="4000" step="500">
+        </div>
+      </div>
+      <div class="stat-item"><span>余生理论收入 / 万元</span><strong id="money-display">--</strong></div>
+      <div class="stat-item"><span>绕日航行 / 百万公里</span><strong>${(daysLived * 2.592).toFixed(1)}</strong></div>
+      <div class="stat-item"><span>见证满月 / 次</span><strong>${Math.floor(daysLived / 29.53)}</strong></div>
+    `;
+
+    // 绑定薪资输入事件
+    const salaryInput = document.getElementById('salary-input');
+    salaryInput.addEventListener('input', (e) => updateMoney(e.target.value || 0));
+    updateMoney(4000); // 初始计算
+
+    // 渲染网格
+    const grid = document.getElementById('week-grid');
+    grid.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < totalWeeks; i++) {
+      const box = document.createElement('div');
+      box.className = 'week-box' + (i < weeksLived ? ' lived' : (i === weeksLived ? ' current' : ''));
+      fragment.appendChild(box);
+    }
+    grid.appendChild(fragment);
+
+    // 动画切换
+    step1.style.opacity = '0';
+    setTimeout(() => {
+      step1.style.display = 'none';
+      step2.style.display = 'flex';
+      void step2.offsetWidth;
+      step2.style.opacity = '1';
+    }, 1000);
+  });
+
+  btnBack.addEventListener('click', () => {
+    step2.style.opacity = '0';
+    setTimeout(() => {
+      step2.style.display = 'none';
+      step1.style.display = 'flex';
+      void step1.offsetWidth;
+      step1.style.opacity = '1';
+    }, 800);
+  });
+</script>
+</body>
+</html>
